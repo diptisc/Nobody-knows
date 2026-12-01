@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nobody Knows — prototype</title>
+<style>
+:root{--bg:#1a1a1c;--card:#232326;--line:#35353a;--ivory:#f3ead8;--dim:#9d9788;--lav:#a99bc7;--lav2:#3a3450;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ivory);font-family:Georgia,'Times New Roman',serif}
+body{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--lav);outline-offset:2px}
+.sans{font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+header{padding:22px 20px 8px}
+.logo{letter-spacing:.32em;font-size:13px;color:var(--lav);text-transform:uppercase}
+h1{font-weight:400;font-size:26px;margin:6px 0 4px;line-height:1.25}
+main{padding:12px 16px}
+.banner{font-size:12px;color:var(--dim);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:8px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.meta{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:10px}
+.chip{display:inline-block;border:1px solid var(--lav2);color:var(--lav);border-radius:99px;padding:3px 11px;font-size:12px}
+.txt{font-size:17px;line-height:1.55;margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.chip.dim{border-color:var(--line);color:var(--dim)}
+.chip.you{background:var(--lav2);color:var(--ivory)}
+a{color:var(--lav)}
+.links{display:flex;gap:18px;flex-wrap:wrap}
+.li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.li span{min-width:0;overflow-wrap:anywhere}
+.sub{display:block;font-size:12px;color:var(--dim)}
+.rx{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rx button{background:none;border:1px solid var(--line);border-radius:12px;padding:8px 2px;font-size:11px;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:2px}
+.rx button b{font-size:16px;font-weight:400}
+.rx button.on{border-color:var(--lav);background:var(--lav2);color:var(--ivory)}
+.link{background:none;border:0;color:var(--dim);font-size:12px;text-decoration:underline;padding:10px 0 0}
+textarea{width:100%;background:var(--card);color:var(--ivory);border:1px solid var(--line);border-radius:14px;padding:14px;font:17px/1.5 Georgia,serif;resize:none;outline:none}
+textarea:focus{border-color:var(--lav)}
+.btn{background:var(--lav);color:#1a1a1c;border:0;border-radius:99px;padding:13px 26px;font-size:15px;font-weight:600;font-family:-apple-system,'Segoe UI',sans-serif}
+.btn[disabled]{opacity:.35;cursor:default}
+.ghost{background:none;border:1px solid var(--line);color:var(--ivory)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chips button{background:none;border:1px solid var(--line);border-radius:99px;padding:7px 14px;color:var(--dim);font-size:13px;white-space:nowrap}
+.chips button.on{border-color:var(--lav);color:var(--ivory);background:var(--lav2)}
+h2{font-weight:400;font-size:22px;margin:6px 2px 10px}
+.q{font-size:24px;line-height:1.35;margin:4px 0 14px}
+.small{font-size:13px;color:var(--dim);line-height:1.5}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:#141416;border-top:1px solid var(--line);display:flex;padding:6px 4px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--dim);font-size:11px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button i{font-style:normal;font-size:19px}
+nav button.on{color:var(--lav)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.show{display:flex}
+.sheet>div{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto}
+.opt{display:block;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:8px;font-size:15px}
+.opt.on{border-color:var(--lav);background:var(--lav2)}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ivory);color:#1a1a1c;padding:10px 18px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20;font-family:-apple-system,sans-serif;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.help{border-left:3px solid var(--lav);padding:4px 0 4px 14px;margin:14px 0}
+.tog{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.tog button{flex:none;width:46px;height:26px;border-radius:99px;border:0;background:var(--line);position:relative}
+.tog button::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ivory);transition:left .2s}
+.tog button.on{background:var(--lav)}.tog button.on::after{left:23px}
+.empty{color:var(--dim);font-style:italic;text-align:center;padding:24px 0}
+.calm{text-align:center;color:var(--lav);font-style:italic;font-size:14px;padding:6px 0 18px}
+@media(min-width:768px){body{max-width:640px}nav{max-width:640px}header{padding-top:34px}.sheet{align-items:center}.sheet>div{border-radius:22px;max-width:520px}}
+@media(hover:hover){.rx button:hover,.chips button:hover,.opt:hover,.ghost:hover{border-color:var(--lav)}.btn:hover{filter:brightness(1.08)}nav button:hover{color:var(--ivory)}.link:hover{color:var(--ivory)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo sans">Nobody Knows</div>
+  <h1>Say what you can’t say anywhere else.</h1>
+</header>
+<main id="main"></main>
+<nav class="sans" id="nav" aria-label="Main"></nav>
+<div class="sheet" id="sheet"><div id="sheetBody"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+var RX=[['🤍','Held'],['🌙','Me too'],['🕯','Sorry'],['🌱','Proud']];
+var TABS=[['feed','✦','Feed'],['write','＋','Write'],['daily','☽','Daily'],['space','◌','My space'],['safe','◇','Safety']];
+var CATS=['All','Family','Work','Love','Myself','Friends','Dreams','Other'];
+var REASONS=['Self-harm or crisis','Harassment or hate','Names a real person','Sexual or graphic content','Spam or something else'];
+var QL=[
+['What is something you pretend not to care about, but secretly do?','I act unbothered when friends make plans without me. I notice every time.'],
+['What do you wish someone would ask you?','“Are you actually okay?” Then wait for the real answer.'],
+['What small thing quietly got you through this year?','The same song on the same walk, every single morning.'],
+['What is a kindness you never got to repay?','A stranger paid for my bus ticket when I was a mess. I still think about her.'],
+['What have you outgrown but still hold onto?','A friendship that’s mostly habit now.'],
+['What would you do tomorrow if no one could judge you?','Sing badly, loudly, in public.'],
+['What is a truth you have been avoiding?','I don’t actually like my job anymore.'],
+['Who do you miss that you can’t tell?','My old flatmate. We just stopped talking one day.'],
+['What are you proud of that nobody has noticed?','I haven’t checked my phone first thing in the morning for forty days.'],
+['What do you wish you could say to your younger self?','You were never as much trouble as they made you feel.'],
+['What is a fear you have never said out loud?','That I’ll turn into my father.'],
+['What part of your day do you protect the most?','The first ten quiet minutes with my coffee.'],
+['What are you pretending to be fine about?','Moving. Every box I pack feels like a goodbye.'],
+['What is a compliment you never believed?','“You’re so calm.” I rehearse panic all day.'],
+['What did you want as a child that you quietly gave up?','To draw for a living.'],
+['What did you forgive that you should not have had to?','An apology I never received.'],
+['What makes you feel most like yourself?','Cooking for people who don’t know I’m nervous.'],
+['What is a habit you are a little ashamed of?','I rehearse arguments in the shower that will never happen.'],
+['What do you wish people understood about your quiet days?','Quiet isn’t sad. Sometimes it’s just full.'],
+['What would you change about how you spend your time?','Less scrolling, more calling my gran.'],
+['What are you still waiting for permission to do?','Leave the city.'],
+['When did you last cry, and why?','At a stranger’s wedding video. I think I miss being happy for something.'],
+['What is a lie you tell often?','“I’m just tired.”'],
+['What are you grateful for but rarely admit?','My sister. She never keeps score.'],
+['What is the bravest small thing you did recently?','I said no without apologising.'],
+['What do you want to be remembered for?','That I made people feel a little less alone.'],
+['What is a place that feels like safety?','My grandmother’s porch in summer.'],
+['What is something you have never told your family?','I dropped out in second year and never said a word.'],
+['What do you envy in other people?','How easily they say what they want.'],
+['What would a perfect, ordinary day look like?','Slow morning, long walk, nobody needing me.'],
+['What are you carrying that isn’t yours?','My parents’ worries about money.'],
+['What last made you laugh until it hurt?','My dad doing a terrible accent at dinner.'],
+['What small ritual keeps you steady?','Watering the plants and saying good morning to them.'],
+['What are you learning to let go of?','Needing everyone to like me.'],
+['What is the hardest part of asking for help?','Admitting I can’t do it all alone.'],
+['What memory do you replay more than you’d like?','Something I said at a party in 2019.'],
+['What do you wish you were better at?','Resting without guilt.'],
+['What did someone say that stayed with you for years?','“You don’t have to earn rest.”'],
+['What dream have you kept secret?','Writing a children’s book.'],
+['What makes you feel unseen?','When people thank me but never ask how I am.'],
+['What used to scare you that doesn’t anymore?','Silence.'],
+['What would you tell someone going through what you went through?','It’s slower than you want, and it does move.'],
+['What are you quietly proud of surviving?','A year I still don’t talk about.'],
+['What boundary are you learning to set?','Not answering work messages after eight.'],
+['What do you do to feel in control?','Make lists of my lists.'],
+['What do you love that others find strange?','Reading the last page of a book first.'],
+['What is the kindest thing you have done in secret?','I left a thank-you note for the cleaner who never gets one.'],
+['What do you hope someone is thinking about you right now?','That I’m doing alright.'],
+['What mistake taught you something?','Replying too fast, out of fear.'],
+['What hope are you afraid to say out loud?','That things can really get better.'],
+['What do you need to hear today?','You’re doing better than you think.'],
+['What are you too embarrassed to want?','A hug from someone who doesn’t need anything back.'],
+['What part of yourself are you still getting to know?','The one who’s allowed to say no.'],
+['What beautiful thing did you notice this week?','The light on the kitchen wall at five o’clock.'],
+['What would you do with a day that belonged only to you?','Sleep, swim, eat chips on the floor.'],
+['What change scares you and also excites you?','Telling her how I feel.'],
+['What do you wish you had said?','“Thank you” to my old teacher.'],
+['What small act of courage are you planning?','Calling my brother after three years.'],
+['What are you holding in your shoulders today?','Everything I didn’t say in that meeting.'],
+['What would feel like freedom right now?','An empty calendar for one whole weekend.']];
+var SENS=/\b(die|died|dying|death|dead|suicid\w*|kill\w*|self[- ]harm|hurt myself|end it all)\b/i;
+var CRISIS=/\b(kill myself|suicid\w*|end my life|want to die|self[- ]harm|hurt myself|end it all)\b/i;
+var PII=/[\w.+-]+@[\w-]+\.\w+|\+?\d[\d\s().-]{8,}\d/;
+var PK=['posts','mine','notes','drafts','my','skip','sr','hid','blocked','cty','nid','block','blur','calm','reps'];
+var CB={};
+function fresh(){return{tab:'feed',filter:'All',cat:'Other',draft:'',dq:'',note:'',repSel:null,nid:100,block:true,blur:true,calm:false,mine:[],notes:[],drafts:[],reps:[],
+ my:[],skip:{},sr:{},hid:[],blocked:[],cty:'',rp:null,
+ posts:[
+ {id:1,aid:'K7Q2',cat:'Family',t:'2h ago',sens:1,x:'I told my mum I was “too busy” to visit. The truth is I can’t bear how small the kitchen feels now that Dad’s chair is empty.',r:[212,148,96,12],me:null},
+ {id:2,aid:'M3X9',cat:'Work',t:'5h ago',x:'I got the promotion everyone thinks I wanted. I cried in the car park because I was hoping to be let go so I could finally leave.',r:[301,87,24,164],me:null},
+ {id:3,aid:'K7Q2',cat:'Love',t:'8h ago',x:'I still have our last text thread open. I read it every night before I sleep. It has been two years.',r:[188,402,131,9],me:null},
+ {id:4,aid:'T8D5',cat:'Myself',t:'11h ago',x:'I forgive everyone quickly and myself never. Tonight I tried to say one kind thing to myself in the mirror. I managed four words.',r:[256,120,44,330],me:null},
+ {id:5,aid:'M3X9',cat:'Friends',t:'1d ago',x:'My best friend’s life looks perfect online. I’m happy for her and I’m jealous, and I hate that both are true at once.',r:[97,274,18,41],me:null},
+ {id:6,aid:'R1V6',cat:'Dreams',t:'1d ago',x:'I’m thirty-four and I’ve started painting again in secret. Nobody in my life knows. It feels like meeting an old friend.',r:[143,66,8,298],me:null}]}}
+var S=fresh();
+try{var d=JSON.parse(localStorage.getItem('nk1')||'null');if(d)PK.forEach(function(k){if(d[k]!==undefined)S[k]=d[k]})}catch(e){}
+function save(){try{var o={};PK.forEach(function(k){o[k]=S[k]});localStorage.setItem('nk1',JSON.stringify(o))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function clean(s){return S.block?s.replace(/\b(fuck\w*|shit\w*|bitch\w*|asshole\w*|damn\w*)\b/gi,function(m){return m[0]+new Array(m.length).join('•')}):s}
+function ymd(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function qi(){var d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%QL.length}
+function hs(t){var h=7;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h}
+function toast(m){var t=$('toast');t.textContent=m;t.className='show';clearTimeout(toast.h);toast.h=setTimeout(function(){t.className=''},2200)}
+function go(t){S.tab=t;render();window.scrollTo(0,0)}
+function find(id){return S.posts.concat(S.mine).filter(function(q){return q.id==id})[0]}
+function closeSheet(){$('sheet').className='sheet'}
+function openSheet(h){$('sheetBody').innerHTML=h;$('sheet').className='sheet show'}
+$('sheet').onclick=function(e){if(e.target===this)closeSheet()};
+document.addEventListener('keydown',function(e){if(e.key=='Escape')closeSheet()});
+
+function card(p,own){
+ var hid=S.blur&&!own&&(p.sens||SENS.test(p.x))&&!p.show;
+ return '<div class="card"><div class="meta sans"><span class="chip">'+p.cat+'</span><span>'+p.t+'</span></div>'+
+ (hid?'<button class="opt sans" onclick="reveal('+p.id+')">Contains difficult themes · tap to read</button>':'<p class="txt">'+esc(clean(p.x))+'</p>')+
+ '<div class="rx sans">'+RX.map(function(r,i){var n=p.r[i]+(p.me===i?1:0);return '<button class="'+(p.me===i?'on':'')+'" aria-pressed="'+(p.me===i)+'" onclick="react('+p.id+','+i+')"><b>'+r[0]+'</b>'+r[1]+' · '+n+'</button>'}).join('')+'</div>'+
+ (own?'<button class="link sans" onclick="del('+p.id+')">Delete my confession</button>':'<div class="links sans"><button class="link" onclick="report('+p.id+')">Report</button><button class="link" onclick="hidePost('+p.id+')">Hide</button><button class="link" onclick="blockAsk('+p.id+')">Block account</button></div>')+'</div>'}
+function reveal(id){find(id).show=1;render()}
+function react(id,i){var p=find(id);p.me=(p.me===i?null:i);render()}
+function del(id){S.mine=S.mine.filter(function(p){return p.id!=id});toast('Deleted');render()}
+
+var RS=[['Harassment or bullying','Targeting or demeaning someone'],['Threats or violence','Threatening to harm someone'],['Hate speech','Attacking people for who they are'],['Personal information','Names, contacts or places that could identify someone'],['Encouraging self-harm','Pushing someone to hurt themselves'],['Inappropriate content','Sexual, graphic or disturbing material'],['Something else','Spam, or anything not listed']];
+var HELP={'India':[['Emergency (police, ambulance, fire)','112','112'],['Tele-MANAS, free mental health helpline, 24/7','14416','14416'],['Tele-MANAS, full toll-free number','1800-891-4416','18008914416']],
+'United States':[['Emergency','911','911'],['988 Suicide &amp; Crisis Lifeline (call or text)','988','988']],
+'United Kingdom':[['Emergency','999','999'],['Samaritans, free, 24/7','116 123','116123']]};
+var HURL={'India':['Tele-MANAS official site','https://telemanas.mohfw.gov.in/home']};
+function crisisHtml(){var c=S.cty,h=HELP[c],u=HURL[c],t='<div class="help small sans">';
+ if(h){t+='<p style="margin:0 0 6px">Help for '+c+':</p>'+h.map(function(x){return '<div style="margin:4px 0">'+x[0]+': <a href="tel:'+x[2]+'"><b>'+x[1]+'</b></a></div>'}).join('')+(u?'<div style="margin:4px 0"><a href="'+u[1]+'" target="_blank" rel="noopener">'+u[0]+'</a></div>':'')}
+ else t+='<p style="margin:0">Emergency numbers differ by country. If you might be in danger, call your local emergency number now. Choose your country in the Safety tab to see local numbers.</p>';
+ return t+'<p style="margin:8px 0 0">Other countries: <a href="https://findahelpline.com/i/iasp" target="_blank" rel="noopener">Find a Helpline</a> or the <a href="https://www.iasp.info/crisis-centres/" target="_blank" rel="noopener">IASP directory</a>.</p></div>'}
+function setCty(c){S.cty=c;render()}
+function hidePost(id,q){if(S.hid.indexOf(id)<0)S.hid.push(id);if(!q)toast('Hidden. You can restore it in Safety.');render()}
+function unhide(id){S.hid=S.hid.filter(function(x){return x!=id});toast('Post restored');render()}
+function blockAsk(id){var p=find(id);if(!p||!p.aid)return;
+ openSheet('<h2>Block this account?</h2><p class="txt" style="font-size:16px">You won’t see any posts from the same anonymous account, including future ones. Blocking uses a private internal account ID, never a name or username. In the real app the account owner would not be told.</p><p class="small sans">Prototype: the accounts here are samples and nothing is sent to anyone.</p><div class="row"><button class="btn" onclick="doBlock(\''+p.aid+'\')">Block account</button><button class="btn ghost" onclick="closeSheet()">Cancel</button></div>')}
+function doBlock(a,q){if(!S.blocked.some(function(b){return b.aid==a}))S.blocked.push({aid:a,t:ymd()});if(!q){closeSheet();toast('Account blocked. Undo it in Safety.')}render()}
+function unblock(a){S.blocked=S.blocked.filter(function(b){return b.aid!=a});toast('Account unblocked');render()}
+function report(id){S.rp={id:id,r:null,hide:1,block:0};
+ openSheet('<h2>Report this confession</h2><p class="small sans">Prototype: your report is saved on this device only. Nobody receives it yet.</p>'+RS.map(function(x,i){return '<button class="opt sans" id="o'+i+'" onclick="pick('+i+')">'+x[0]+'<span class="sub">'+x[1]+'</span></button>'}).join('')+
+ '<textarea id="rd" rows="2" maxlength="200" placeholder="Anything else to add? (optional)" style="font-size:15px"></textarea>'+
+ '<div class="tog sans"><span>Also hide this post</span><button id="th" role="switch" aria-checked="true" aria-label="Also hide this post" class="on" onclick="rt(\'hide\',\'th\')"></button></div>'+
+ '<div class="tog sans"><span>Also block this account</span><button id="tb" role="switch" aria-checked="false" aria-label="Also block this account" onclick="rt(\'block\',\'tb\')"></button></div>'+
+ '<div class="row"><button class="btn" onclick="sendRep()">Save report</button><button class="btn ghost" onclick="closeSheet()">Cancel</button></div>')}
+function pick(i){S.rp.r=i;for(var k=0;k<RS.length;k++)$('o'+k).className='opt sans'+(k==i?' on':'')}
+function rt(k,id){S.rp[k]=S.rp[k]?0:1;$(id).className=S.rp[k]?'on':'';$(id).setAttribute('aria-checked',!!S.rp[k])}
+function sendRep(){var r=S.rp;if(!r||r.r===null){toast('Choose a reason first');return}
+ var p=find(r.id),ref='R-'+(1000+Math.floor(Math.random()*9000)),d=$('rd')?$('rd').value:'';
+ S.reps.unshift({ref:ref,reason:RS[r.r][0],note:d,t:ymd()});
+ if(r.hide)hidePost(r.id,1);if(r.block&&p&&p.aid)doBlock(p.aid,1);
+ openSheet('<h2>Report saved on this device</h2><p class="txt" style="font-size:16px">Reference '+ref+'. Thank you for flagging it. This prototype has no moderators and no server, so nobody has received this report yet.</p>'+(r.r==4||r.r==1?'<p class="small sans">If anyone is in immediate danger, please contact local emergency services.</p>'+crisisHtml():'')+'<div class="row"><button class="btn" onclick="closeSheet()">Done</button></div>');S.rp=null;render()}
+
+function guard(x,ok,keep){
+ if(PII.test(x)){toast('Please remove emails or phone numbers first');return}
+ if(CRISIS.test(x)){CB={ok:ok,keep:keep};
+  openSheet('<h2>Before you post</h2><p class="txt" style="font-size:16px">It sounds like you may be carrying something very heavy. You deserve real support from a real person. </p>'+crisisHtml()+'<div class="row"><button class="btn" onclick="closeSheet()">Keep editing</button>'+(keep?'<button class="btn ghost" onclick="CB.keep()">Save as private draft</button>':'')+'<button class="btn ghost" onclick="CB.ok()">Post anyway</button></div>');return}
+ ok()}
+
+function feed(){
+ var l=S.mine.slice().reverse().concat(S.posts).filter(function(p){return (S.filter=='All'||p.cat==S.filter)&&S.hid.indexOf(p.id)<0&&!(p.aid&&S.blocked.some(function(b){return b.aid==p.aid}))});
+ return '<div class="banner sans">Prototype: your activity is saved only in this browser. Nobody else can see it.</div><div class="row chips sans" style="overflow-x:auto;flex-wrap:nowrap">'+CATS.map(function(c){return '<button class="'+(S.filter==c?'on':'')+'" onclick="S.filter=\''+c+'\';render()">'+c+'</button>'}).join('')+'</div>'+
+ (l.length?l.map(function(p,i){return card(p,S.mine.indexOf(p)>-1)+(S.calm&&i%3==2?'<div class="calm">Pause. Breathe in, breathe out. You can stop scrolling any time.</div>':'')}).join(''):'<div class="empty">Nothing here yet. Be the first to say it.</div>')}
+
+function write(){var n=S.draft.length;
+ return '<h2>What can’t you say anywhere else?</h2><p class="small sans">No name. No profile. Just the words.</p><textarea id="ta" rows="8" maxlength="500" placeholder="I’ve never told anyone that…" oninput="S.draft=this.value;upd()" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==\'Enter\')post()">'+esc(S.draft)+'</textarea>'+
+ '<div class="small sans" style="text-align:right;margin-top:4px" id="cnt">'+n+' / 500</div><div class="row chips sans">'+CATS.slice(1).map(function(c){return '<button class="'+(S.cat==c?'on':'')+'" onclick="S.cat=\''+c+'\';render()">'+c+'</button>'}).join('')+'</div>'+
+ '<div class="help small sans">Please don’t include real names, places or contact details.'+(S.calm?' Take your time. There is no rush.':'')+'</div><div class="row"><button class="btn" id="pb" onclick="post()" '+(n<10?'disabled':'')+'>Release it anonymously</button><button class="btn ghost" onclick="saveDraft()">Save as private draft</button></div>'}
+function upd(){$('cnt').textContent=S.draft.length+' / 500';$('pb').disabled=S.draft.length<10}
+function post(){if(S.draft.length<10)return;guard(S.draft,doPost,saveDraft)}
+function doPost(){closeSheet();S.nid++;S.mine.push({id:S.nid,cat:S.cat,t:'just now',x:S.draft,r:[0,0,0,0],me:null});S.draft='';S.filter='All';toast(S.calm?'Released gently. You can rest now.':'Released. Nobody knows it was you.');go('feed')}
+function saveDraft(){closeSheet();if(S.draft.trim().length<2){toast('Write something first');return}S.drafts.unshift({x:S.draft,cat:S.cat});S.draft='';toast('Saved to your private space');render()}
+
+function daily(){var d=ymd(),i=qi(),m=S.my.filter(function(a){return a.date==d})[0],sk=S.skip[d]&&!m,n=150+hs(d)%900+(m?1:0),mr=S.sr[d],c=[0,1,2,3].map(function(k){return 10+hs(d+'s'+k)%140});
+ return '<div class="card"><div class="meta sans"><span class="chip">Today’s question</span><span>'+n.toLocaleString()+' answers today · demo</span></div><p class="q">'+QL[i][0]+'</p>'+
+ (m?'<p class="small sans">You’ve answered today. Your answer is below, and you can remove it any time. Come back tomorrow for a new question.</p>'
+ :sk?'<p class="small sans">No pressure. The question will be here all day. <button class="link" style="padding:0" onclick="later(0)">Answer now</button></p>'
+ :'<textarea id="dq" rows="3" maxlength="200" placeholder="Answer anonymously…" oninput="S.dq=this.value">'+esc(S.dq)+'</textarea><div class="row" style="align-items:center"><button class="btn" onclick="ans()">Share my answer</button><button class="link sans" style="padding:0 8px" onclick="later(1)">Maybe later</button></div>')+'</div>'+
+ '<h2>Others answered</h2><p class="small sans" style="margin:0 2px 12px">Sample answers are written examples, not from real people. Real answers stay anonymous.</p>'+
+ (m?'<div class="card"><div class="meta sans"><span class="chip you">You</span><span>Anonymous. Only you see this label</span></div><p class="txt">'+esc(clean(m.x))+'</p><p class="small sans" style="margin:0">Reactions from other people will appear here.</p><button class="link sans" style="padding:6px 0 0" onclick="delAns('+m.id+')">Remove my answer</button></div>':'')+
+ '<div class="card"><div class="meta sans"><span class="chip dim">Sample</span><span>Example, not a real person</span></div><p class="txt">'+esc(clean(QL[i][1]))+'</p><div class="rx sans">'+RX.map(function(r,k){return '<button class="'+(mr===k?'on':'')+'" aria-pressed="'+(mr===k)+'" onclick="sreact('+k+')"><b>'+r[0]+'</b>'+r[1]+' · '+(c[k]+(mr===k?1:0))+'</button>'}).join('')+'</div></div>'}
+function sreact(k){var d=ymd();S.sr[d]=(S.sr[d]===k?null:k);render()}
+function later(f){var d=ymd();if(f){S.skip[d]=1;toast('No problem. It will be here all day.')}else delete S.skip[d];render()}
+function ans(){var x=S.dq.trim(),d=ymd();
+ if(S.my.some(function(a){return a.date==d})){toast('You’ve already answered today');render();return}
+ if(x.length<3){toast('Write a little more first');return}
+ guard(x,function(){closeSheet();if(S.my.some(function(a){return a.date==d}))return;S.nid++;S.my.unshift({id:S.nid,date:d,qi:qi(),x:x});S.dq='';delete S.skip[d];toast('Your answer is in. It’s anonymous.');render()},null)}
+function delAns(id){S.my=S.my.filter(function(a){return a.id!=id});toast('Answer removed');render()}
+function myAnswers(){return '<h2 style="margin-top:22px">My daily answers</h2>'+(S.my.length?S.my.map(function(a){return '<div class="card"><div class="meta sans"><span class="chip">'+a.date+'</span><span>Daily question</span></div><p class="small" style="margin:0 0 8px;font-style:italic">'+esc(QL[a.qi][0])+'</p><p class="txt">'+esc(clean(a.x))+'</p><button class="link sans" style="padding:0" onclick="delAns('+a.id+')">Delete</button></div>'}).join(''):'<div class="empty">Your answers to the daily question will appear here.</div>')}
+function space(){return '<div class="banner sans">Private to this browser. Nothing here is posted or shared. (Real encryption comes with the real app.)</div><h2>Only for you</h2><textarea id="nt" rows="5" placeholder="Write something that’s not for anyone else…" oninput="S.note=this.value">'+esc(S.note)+'</textarea>'+
+ '<div class="row"><button class="btn" onclick="saveNote()">Keep privately</button></div>'+
+ (S.drafts.length?'<h2 style="margin-top:22px">Drafts</h2>'+S.drafts.map(function(d,i){return '<div class="card"><div class="meta sans"><span class="chip">'+d.cat+'</span><span>Draft</span></div><p class="txt">'+esc(d.x)+'</p><div class="row" style="margin:0"><button class="btn sans" style="padding:8px 16px;font-size:13px" onclick="useDraft('+i+')">Continue writing</button><button class="link sans" onclick="S.drafts.splice('+i+',1);render()">Delete</button></div></div>'}).join(''):'')+
+ (S.notes.length?'<h2 style="margin-top:22px">Private notes</h2>'+S.notes.map(function(n,i){return '<div class="card"><div class="meta sans"><span>🔒 Private note</span><span>'+n.t+'</span></div><p class="txt">'+esc(n.x)+'</p><button class="link sans" style="padding:0" onclick="S.notes.splice('+i+',1);render()">Delete</button></div>'}).join(''):'')+
+ myAnswers()+'<h2 style="margin-top:22px">My confessions</h2>'+(S.mine.length?S.mine.slice().reverse().map(function(p){return card(p,true)}).join(''):'<div class="empty">What you release will appear here, with a way to delete it.</div>')}
+function saveNote(){if(S.note.trim().length<2){toast('Write something first');return}S.notes.unshift({x:S.note,t:'just now'});S.note='';toast('Saved just for you');render()}
+function useDraft(i){var d=S.drafts.splice(i,1)[0];S.draft=d.x;S.cat=d.cat;go('write')}
+
+function tg(k){S[k]=!S[k];render()}
+function sw(k,l){return '<div class="tog"><span>'+l+'</span><button role="switch" aria-checked="'+S[k]+'" aria-label="'+l+'" class="'+(S[k]?'on':'')+'" onclick="tg(\''+k+'\')"></button></div>'}
+function resetAsk(){openSheet('<h2>Erase all demo data?</h2><p class="txt" style="font-size:16px">This clears everything this prototype saved in your browser: your confessions, drafts, private notes, daily answers, hidden posts, blocked accounts, reports and settings. It cannot be undone.</p><div class="row"><button class="btn" onclick="resetAll()">Erase everything</button><button class="btn ghost" onclick="closeSheet()">Cancel</button></div>')}
+function resetAll(){closeSheet();S=fresh();save();toast('Prototype reset');go('feed')}
+function sec(h,b){return '<div class="card"><p class="txt" style="font-size:16px;margin-bottom:8px">'+h+'</p>'+b+'</div>'}
+function hiddenList(){var a=S.hid.map(function(id){var p=find(id);return p?'<div class="li sans"><span>'+p.cat+': '+esc(p.x.slice(0,50))+'…</span><button class="link" style="padding:0" onclick="unhide('+id+')">Unhide</button></div>':''}).join('');return a||'<p class="small sans" style="margin:0">Nothing hidden.</p>'}
+function blockedList(){var a=S.blocked.map(function(b){return '<div class="li sans"><span>Anonymous account <b>'+b.aid+'</b><span class="sub">Blocked '+b.t+'</span></span><button class="link" style="padding:0" onclick="unblock(\''+b.aid+'\')">Unblock</button></div>'}).join('');return '<p class="small sans" style="margin:0 0 6px">Accounts are blocked by a private internal ID, not a name. This short code is just a label, visible only to you.</p>'+(a||'<p class="small sans" style="margin:0">No blocked accounts.</p>')}
+function repList(){var a=S.reps.map(function(r){r=typeof r=='string'?{reason:r,ref:'R-',t:''}:r;return '<div class="li sans"><span>'+r.reason+'<span class="sub">'+r.ref+' · '+r.t+' · saved on this device only</span></span></div>'}).join('');return a||'<p class="small sans" style="margin:0">No reports sent.</p>'}
+function safe(){var cc=['India','United States','United Kingdom','Other country'];
+ return '<div class="banner sans">Prototype: every safety tool here works on this device only. Nothing is sent to a server, a moderator or another person.</div><h2>Safety, for everyone</h2>'+
+ sec('If you need help now','<p class="small sans" style="margin:0 0 10px">Choose your country to see local numbers. This app is not therapy or emergency help.</p><div class="row chips sans" style="margin:0 0 10px">'+cc.map(function(c){return '<button class="'+(S.cty==c?'on':'')+'" aria-pressed="'+(S.cty==c)+'" onclick="setCty(\''+c+'\')">'+c+'</button>'}).join('')+'</div>'+crisisHtml()+'<p class="small sans" style="margin:8px 0 0">Numbers last checked 1 December 2026. Please confirm on the official site.</p>')+
+ '<div class="card">'+sw('blur','Hide sensitive content behind a tap')+sw('block','Mask harsh language')+sw('calm','Gentle mode: softer reminders')+'</div>'+
+ sec('Hidden posts',hiddenList())+sec('Blocked accounts',blockedList())+sec('Reports you have saved',repList()+'<p class="small sans" style="margin:8px 0 0">To report, hide or block, use the links under any confession in the Feed.</p>')+
+ sec('Privacy, in plain words','<p class="small sans" style="margin:0 0 4px"><span class="chip">Public anonymity</span></p><p class="small sans" style="margin:0 0 12px">What other people can see. No name, no profile, no username. Only your words, the category and roughly when you posted.</p><p class="small sans" style="margin:0 0 4px"><span class="chip">Technical data security</span></p><p class="small sans" style="margin:0 0 12px">What happens behind the scenes. In a real app each device would get a random account ID, so your private space, blocks and reports can work. That ID would be stored on a server, so “anonymous to others” does not mean “invisible to the system”. We would limit what we collect, protect it with encryption and strict access rules, and explain exceptions such as legal requests in a privacy policy. No app can promise perfect anonymity.</p><p class="small sans" style="margin:0 0 4px"><span class="chip dim">This prototype</span></p><p class="small sans" style="margin:0">There is no server. Everything stays in this browser.</p>')+
+ sec('Community rules','<p class="small sans" style="margin:0">No names or identifying details. No hate, threats or harassment. No graphic or sexual content. Never encourage self-harm. In the real app, reports would go into a review process we would build before launch. In this prototype, no one receives reports.</p>')+
+ sec('What is real and what is simulated','<p class="small sans" style="margin:0 0 4px"><span class="chip">Works on this device</span></p><p class="small sans" style="margin:0 0 12px">Hiding, blocking and unblocking, the saved-reports list, the three toggles, the country help numbers and links, privacy text, erase and reset.</p><p class="small sans" style="margin:0 0 4px"><span class="chip dim">Simulated</span></p><p class="small sans" style="margin:0">Sending reports (nobody gets them), moderators and review (none exist), real accounts and internal IDs (the sample accounts are invented), the other people and their confessions, reaction and answer counts, and saving across devices. Words are matched against a short list only.</p>')+
+ '<div class="row"><button class="btn ghost sans" onclick="go(\'feed\')">Back to the feed</button><button class="btn ghost sans" onclick="resetAsk()">Reset demo data</button></div>'}
+
+function render(){
+ $('nav').innerHTML=TABS.map(function(t){return '<button class="'+(S.tab==t[0]?'on':'')+'" aria-current="'+(S.tab==t[0])+'" onclick="go(\''+t[0]+'\')"><i>'+t[1]+'</i>'+t[2]+'</button>'}).join('');
+ $('main').innerHTML={feed:feed,write:write,daily:daily,space:space,safe:safe}[S.tab]();save()}
+render();
+</script>
+</body>
+</html>
